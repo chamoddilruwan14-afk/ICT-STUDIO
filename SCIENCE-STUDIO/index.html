@@ -155,9 +155,10 @@
 <input id="profileName" autocomplete="nickname" maxlength="28" placeholder="Enter your name" required>
 <button class="btn primary" type="submit" style="width:100%">ENTER SCIENCE.STUDIO ↗</button>
 </form>
+<button class="btn small" id="profileCancel" type="button" hidden style="width:100%;margin-top:10px">CONTINUE WITH SAVED PROFILE</button>
 <div class="mode-foot">YOU ONLY NEED TO DO THIS ON YOUR FIRST VISIT ON THIS DEVICE.</div>
 </div></div>
-<header class="topbar"><div class="wrap topbar-inner"><div class="brand"><span class="brandmark">✳</span><span>SCIENCE.STUDIO / O·L</span></div><div class="top-meta"><span class="status-dot"></span><span>GRADE 11 / 15 CHAPTERS</span><b id="profileNameTop" style="color:var(--cyan);font-size:10px;letter-spacing:.08em"></b><button class="mode-switch" id="switchMode">CHANGE MODE</button></div></div></header>
+<header class="topbar"><div class="wrap topbar-inner"><div class="brand"><span class="brandmark">✳</span><span>SCIENCE.STUDIO / O·L</span></div><div class="top-meta"><span class="status-dot"></span><span>GRADE 11 / 15 CHAPTERS</span><b id="profileNameTop" style="color:var(--cyan);font-size:10px;letter-spacing:.08em"></b><button class="mode-switch" id="profileSwitch" type="button">STUDENT LOGIN</button><button class="mode-switch" id="switchMode">CHANGE MODE</button></div></div></header>
 <nav class="float-nav" id="desktopNav"><button class="nav-item active" data-route="home">⌂ Home</button><button class="nav-item" data-route="units">◉ Units</button><button class="nav-item" data-route="notes">▤ Notes</button><button class="nav-item" data-route="shorts">↻ Quick Notes</button><button class="nav-item" data-route="facts">✦ FACTS</button><button class="nav-item" data-route="papers">▧ O/L Papers</button><button class="nav-item" data-route="questions">? Questions</button><button class="nav-item" data-route="labs">⌁ Experiments</button><button class="nav-item" data-route="visuals">▣ Visuals</button><button class="nav-item" data-route="tests">✳ Tests</button><button class="nav-item" data-route="progress">↗ Progress</button></nav>
 <nav class="mobile-dock" id="mobileDock"><button class="mobile-tab active" data-route="home"><span class="glyph">⌂</span>HOME</button><button class="mobile-tab" data-route="notes"><span class="glyph">▤</span>NOTES</button><button class="mobile-tab" data-route="questions"><span class="glyph">?</span>QUESTIONS</button><button class="mobile-tab" data-route="labs"><span class="glyph">⌁</span>LABS</button><button class="mobile-tab" id="moreToggle"><span class="glyph">＋</span>MORE</button></nav>
 <div class="mobile-more" id="mobileMore" hidden><button data-route="units">◉ &nbsp; Units</button><button data-route="shorts">↻ &nbsp; Quick Notes</button><button data-route="facts">✦ &nbsp; FACTS</button><button data-route="papers">▧ &nbsp; O/L Papers</button><button data-route="visuals">▣ &nbsp; Visuals</button><button data-route="tests">✳ &nbsp; Tests</button><button data-route="progress">↗ &nbsp; Progress</button></div>
@@ -682,9 +683,17 @@ if($("profileForm"))$("profileForm").addEventListener("submit",e=>{
  savedName=name;
  try{localStorage.setItem("scienceStudioProfile",name)}catch(err){}
  if($("profileNameTop"))$("profileNameTop").textContent="· "+name.toUpperCase();
+ if($("profileCancel"))$("profileCancel").hidden=false;
  if(profile)profile.hidden=true;
  toast("Welcome to Science Studio, "+name+".");
 });
+if($("profileSwitch"))$("profileSwitch").onclick=()=>{
+ if(field)field.value=savedName;
+ if($("profileCancel"))$("profileCancel").hidden=!savedName;
+ if(profile)profile.hidden=false;
+ if(field)setTimeout(()=>field.focus(),80);
+};
+if($("profileCancel"))$("profileCancel").onclick=()=>{if(profile)profile.hidden=true};
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{
  const m=b.dataset.mode;document.body.dataset.mode=m;
  document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("selected",x===b));
