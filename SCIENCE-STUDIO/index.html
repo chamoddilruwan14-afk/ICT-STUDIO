@@ -106,6 +106,7 @@
 .fact-number{margin-top:clamp(35px,7vh,80px);font-size:10px;letter-spacing:.25em;color:var(--acid);font-weight:900}
 .science-fact-term{font-size:clamp(38px,8.4vw,112px);font-weight:900;letter-spacing:-.095em;line-height:.95;max-width:1080px;margin:18px 0 25px;cursor:pointer;text-transform:uppercase;transition:color .35s,transform .35s;overflow-wrap:anywhere}
 .science-fact-term:hover{color:var(--acid);transform:translateX(5px)}
+.science-fact-stage.revealed .science-fact-term{font-size:clamp(26px,5vw,66px);color:var(--cyan);line-height:1.12;letter-spacing:-.07em}
 .science-fact-definition{font-size:clamp(17px,2.2vw,25px);line-height:1.55;color:#d0ddd6;max-width:900px;min-height:0;opacity:0;transform:translateY(18px);transition:opacity .35s,transform .35s;white-space:normal}
 .science-fact-definition.show{opacity:1;transform:translateY(0)}
 .science-fact-definition p{margin:0 0 14px}
@@ -482,8 +483,9 @@ function renderFactCard(){
  $("factProgress").textContent=String(factIndex+1).padStart(3,"0")+" / "+String(visibleScienceFacts.length).padStart(3,"0");
  $("factCounter").textContent="FACT "+String(factIndex+1).padStart(3,"0");
  $("factNumber").textContent="SCIENCE FACT / "+String(f.id).padStart(3,"0");
- $("factTerm").textContent=f.title.toUpperCase();
- $("factDefinition").innerHTML=factShown?'<p class="fact-main-answer">'+esc(f.statement)+'</p><p class="fact-explain">'+esc(f.explain)+'</p>':'';
+ $("factTerm").textContent=factShown?f.statement.toUpperCase():f.title.toUpperCase();
+ $("factDefinition").innerHTML=factShown?'<p class="fact-explain">'+esc(f.explain)+'</p>':'';
+ document.querySelector(".science-fact-stage").classList.toggle("revealed",factShown);
  $("factDefinition").classList.toggle("show",factShown);
  $("factConnection").textContent=factShown?"SYLLABUS CONNECTION · "+f.why:"";
  $("factConnection").classList.toggle("show",factShown);
