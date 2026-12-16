@@ -134,13 +134,30 @@
 @media(max-width:760px){.facts-page-head{display:block}.facts-page-head h2{font-size:clamp(78px,22vw,130px);margin-bottom:28px}.facts-page-head p{max-width:520px}.facts-toolbar{flex-direction:column}.science-fact-stage{min-height:590px}.science-fact-term{font-size:clamp(35px,11vw,70px)}.micro-note-grid{grid-template-columns:1fr}.offline-paper-banner{display:block}.offline-paper-banner span{display:block;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.hero h1 span,.page-head{animation:none!important}.hero-orb:before,.hero-orb:after,.hero-orb span{animation:none!important}.app-page.active .reveal{transition:none!important}.science-fact-term,.science-fact-definition{transition:none!important}}
 
+
+.startup-warning{position:fixed;z-index:4000;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:14px 16px;background:#2a1916;border:1px solid rgba(255,150,120,.5);border-radius:12px;color:#ffe1d8;font:12px/1.6 Arial,sans-serif;box-shadow:0 14px 40px #0008}
+#profileGate{z-index:2995}
+#profileForm button{margin-top:5px}
+
 </style>
 </head>
 <body data-mode="desktop">
 <div class="splash" id="splash"><div class="splash-symbol"><i class="splash-ring"></i><i class="splash-ring r2"></i><span>✳</span></div><div class="splash-title">SCIENCE<span>.</span>STUDIO</div><div class="splash-sub">GRADE 11 / O·L EDITION</div><div class="splash-bottom"><b>3NIX</b><span class="x">×</span><span>CHATGPT</span></div></div>
 <div class="mode-gate" id="modeGate" hidden><div class="mode-panel"><div class="eyebrow">3NIX × CHATGPT / SCIENCE.STUDIO 11</div><h2>CHOOSE YOUR<br><span>EXPERIENCE.</span></h2><p>Choose a full desktop workspace or a touch-first mobile layout. Your lessons, experiments and progress stay in the same Science Studio.</p><div class="mode-options"><button class="mode-choice" data-mode="desktop"><span class="mode-ico">▣</span><strong>DESKTOP / TABLET</strong><small>Wide editorial layout, full navigation and roomy lab panels.</small></button><button class="mode-choice" data-mode="mobile"><span class="mode-ico">▯</span><strong>MOBILE</strong><small>Touch-friendly reading, compact experiments and floating bottom navigation.</small></button></div><label class="remember"><input type="checkbox" id="rememberMode" checked> Remember this choice on this device</label><div class="mode-foot">SWITCH MODES ANYTIME FROM THE TOP BAR.</div></div></div>
 <div id="scrollMeter" aria-hidden="true"></div>
-<header class="topbar"><div class="wrap topbar-inner"><div class="brand"><span class="brandmark">✳</span><span>SCIENCE.STUDIO / O·L</span></div><div class="top-meta"><span class="status-dot"></span><span>GRADE 11 / 15 CHAPTERS</span><button class="mode-switch" id="switchMode">CHANGE MODE</button></div></div></header>
+<div class="profile-gate" id="profileGate" hidden>
+<div class="profile-panel">
+<div class="eyebrow">SCIENCE.STUDIO / STUDENT LOGIN</div>
+<h2>WELCOME<br><span>TO THE LAB.</span></h2>
+<p>Enter your name to create your local study profile. Your name and learning progress are saved only in this browser on this device.</p>
+<form id="profileForm">
+<label for="profileName">YOUR NAME</label>
+<input id="profileName" autocomplete="nickname" maxlength="28" placeholder="Enter your name" required>
+<button class="btn primary" type="submit" style="width:100%">ENTER SCIENCE.STUDIO ↗</button>
+</form>
+<div class="mode-foot">YOU ONLY NEED TO DO THIS ON YOUR FIRST VISIT ON THIS DEVICE.</div>
+</div></div>
+<header class="topbar"><div class="wrap topbar-inner"><div class="brand"><span class="brandmark">✳</span><span>SCIENCE.STUDIO / O·L</span></div><div class="top-meta"><span class="status-dot"></span><span>GRADE 11 / 15 CHAPTERS</span><b id="profileNameTop" style="color:var(--cyan);font-size:10px;letter-spacing:.08em"></b><button class="mode-switch" id="switchMode">CHANGE MODE</button></div></div></header>
 <nav class="float-nav" id="desktopNav"><button class="nav-item active" data-route="home">⌂ Home</button><button class="nav-item" data-route="units">◉ Units</button><button class="nav-item" data-route="notes">▤ Notes</button><button class="nav-item" data-route="shorts">↻ Quick Notes</button><button class="nav-item" data-route="facts">✦ FACTS</button><button class="nav-item" data-route="papers">▧ O/L Papers</button><button class="nav-item" data-route="questions">? Questions</button><button class="nav-item" data-route="labs">⌁ Experiments</button><button class="nav-item" data-route="visuals">▣ Visuals</button><button class="nav-item" data-route="tests">✳ Tests</button><button class="nav-item" data-route="progress">↗ Progress</button></nav>
 <nav class="mobile-dock" id="mobileDock"><button class="mobile-tab active" data-route="home"><span class="glyph">⌂</span>HOME</button><button class="mobile-tab" data-route="notes"><span class="glyph">▤</span>NOTES</button><button class="mobile-tab" data-route="questions"><span class="glyph">?</span>QUESTIONS</button><button class="mobile-tab" data-route="labs"><span class="glyph">⌁</span>LABS</button><button class="mobile-tab" id="moreToggle"><span class="glyph">＋</span>MORE</button></nav>
 <div class="mobile-more" id="mobileMore" hidden><button data-route="units">◉ &nbsp; Units</button><button data-route="shorts">↻ &nbsp; Quick Notes</button><button data-route="facts">✦ &nbsp; FACTS</button><button data-route="papers">▧ &nbsp; O/L Papers</button><button data-route="visuals">▣ &nbsp; Visuals</button><button data-route="tests">✳ &nbsp; Tests</button><button data-route="progress">↗ &nbsp; Progress</button></div>
@@ -640,14 +657,75 @@ function startTopicQuiz(unitId){
 }
 function renderProgressLogExport(){const data=JSON.stringify({progress:store,notesLearned:(store.learned||[]).map(id=>units[id-1]?.name),tests:store.tests,labs:store.labs},null,2);const blob=new Blob([data],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SCIENCE_STUDIO_11_backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function exportLabs(){const data=["SCIENCE.STUDIO 11 / LAB BOOK","",...(store.labs||[]).flatMap((l,i)=>["Experiment "+(i+1)+": "+l.title,l.date,"Observation: "+l.observation,"Conclusion: "+l.conclusion,""])].join("\n");const blob=new Blob([data],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SCIENCE_STUDIO_lab_book.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
-function startGate(){const splash=$("splash"),mode=$("modeGate");let savedMode="";try{savedMode=localStorage.getItem("scienceStudioMode")||""}catch(e){}document.body.dataset.mode=savedMode==="mobile"?"mobile":"desktop";mode.hidden=true;setTimeout(()=>{splash.classList.add("leaving");setTimeout(()=>{splash.style.display="none"},600)},700);document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{const m=b.dataset.mode;document.body.dataset.mode=m;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("selected",x===b));try{if($("rememberMode").checked)localStorage.setItem("scienceStudioMode",m)}catch(e){}mode.hidden=true}));$("switchMode").onclick=()=>{document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("selected",b.dataset.mode===document.body.dataset.mode));mode.hidden=false}}
+function startGate(){
+const splash=$("splash"),mode=$("modeGate"),profile=$("profileGate"),field=$("profileName");
+let savedName="",savedMode="";
+try{savedName=(localStorage.getItem("scienceStudioProfile")||"").trim();savedMode=localStorage.getItem("scienceStudioMode")||""}catch(e){}
+document.body.dataset.mode=savedMode==="mobile"?"mobile":"desktop";
+if(mode)mode.hidden=true;
+if(profile)profile.hidden=true;
+function finishSplash(){
+ if(splash){splash.classList.add("leaving");setTimeout(()=>{splash.style.display="none"},650)}
+ if(savedName){
+  if($("profileNameTop"))$("profileNameTop").textContent="· "+savedName.toUpperCase();
+  if(profile)profile.hidden=true;
+ }else if(profile){
+  profile.hidden=false;
+  if(field)setTimeout(()=>field.focus(),80);
+ }
+}
+setTimeout(finishSplash,450);
+if($("profileForm"))$("profileForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=(field?.value||"").trim().slice(0,28);
+ if(!name){field?.focus();return}
+ savedName=name;
+ try{localStorage.setItem("scienceStudioProfile",name)}catch(err){}
+ if($("profileNameTop"))$("profileNameTop").textContent="· "+name.toUpperCase();
+ if(profile)profile.hidden=true;
+ toast("Welcome to Science Studio, "+name+".");
+});
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{
+ const m=b.dataset.mode;document.body.dataset.mode=m;
+ document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("selected",x===b));
+ try{if($("rememberMode")?.checked)localStorage.setItem("scienceStudioMode",m)}catch(e){}
+ if(mode)mode.hidden=true;
+}));
+if($("switchMode"))$("switchMode").onclick=()=>{
+ document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("selected",b.dataset.mode===document.body.dataset.mode));
+ if(mode)mode.hidden=false;
+};
+}
 $("noteSearch").addEventListener("input",renderNotes);$("factSearch").addEventListener("input",renderFacts);$("factUnit").addEventListener("change",renderFacts);$("factTerm").onclick=flipScienceFact;$("factTerm").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flipScienceFact()}};$("factShow").onclick=flipScienceFact;$("factPrev").onclick=()=>stepScienceFact(-1);$("factNext").onclick=()=>stepScienceFact(1);$("factRandom").onclick=()=>{if(visibleScienceFacts.length){factIndex=Math.floor(Math.random()*visibleScienceFacts.length);factShown=false;renderFactCard()}};$("microNoteSearch").addEventListener("input",()=>{microNotePage=0;renderMicroNotes()});$("microNoteUnit").addEventListener("change",()=>{microNotePage=0;renderMicroNotes()});$("microNotePrev").onclick=()=>{microNotePage=Math.max(0,microNotePage-1);renderMicroNotes()};$("microNoteNext").onclick=()=>{microNotePage++;renderMicroNotes()};$("factSearch").addEventListener("input",renderFacts);$("factUnit").addEventListener("change",renderFacts);$("noteUnit").addEventListener("change",renderNotes);$("flashUnit").addEventListener("change",()=>{flashIndex=0;flashFlip=false;renderFlash()});$("flashCard").addEventListener("click",()=>{flashFlip=!flashFlip;renderFlash();if(flashFlip)award(1)});$("flashCard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flashFlip=!flashFlip;renderFlash()}});$("flashNext").onclick=()=>{flashIndex++;flashFlip=false;renderFlash()};$("flashPrev").onclick=()=>{flashIndex--;flashFlip=false;renderFlash()};$("shuffleFlash").onclick=()=>{flashIndex=Math.floor(Math.random()*flashcards.length);flashFlip=false;renderFlash()};$("questionUnit").onchange=()=>renderQuestions();$("randomQuestion").onclick=()=>{activeQuestion=Math.floor(Math.random()*qs.length);$("questionUnit").value="all";renderQuestions()};$("visualUnit").onchange=renderVisuals;$("visualSearch").oninput=renderVisuals;$("startMock").onclick=()=>startMock();$("startStructured").onclick=startStructured;$("topicTest").onclick=topicTest;$("exportProgress").onclick=renderProgressLogExport;$("exportLabLog").onclick=exportLabs;$("resetProgress").onclick=()=>{if(confirm("Reset all Science Studio learning progress, saved lab logs and scores on this device? Export a backup first if you need one.")){store={xp:0,learned:[],tests:[],labs:[]};save();renderProgress();renderLabLog();toast("Local science progress reset.")}};$("moreToggle").onclick=()=>{$("mobileMore").hidden=!$("mobileMore").hidden};document.querySelectorAll("#mobileMore button").forEach(b=>b.onclick=()=>route(b.dataset.route));document.querySelectorAll(".mobile-tab[data-route]").forEach(b=>b.addEventListener("click",()=>route(b.dataset.route)));$("exportLabLog").onclick=exportLabs;
 
 const scrollMeter=$("scrollMeter");let scrollPending=false;
 window.addEventListener("scroll",()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-window.innerHeight;scrollMeter.style.transform="scaleX("+(max>0?window.scrollY/max:0)+")";scrollPending=false})},{passive:true});
 const scienceHero=document.querySelector(".hero");if(scienceHero&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){scienceHero.addEventListener("pointermove",e=>{const r=scienceHero.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/r.width*22;const y=(e.clientY-r.top-r.height/2)/r.height*22;scienceHero.style.setProperty("--hero-x",x.toFixed(1));scienceHero.style.setProperty("--hero-y",y.toFixed(1))});scienceHero.addEventListener("pointerleave",()=>{scienceHero.style.setProperty("--hero-x",0);scienceHero.style.setProperty("--hero-y",0)})}
 
-function init(){fillUnitSelects();renderUnits();renderNotes();renderFacts();renderMicroNotes();renderOfflinePapers();renderGrade11Archive();renderOfficialPapers();renderQuestions();renderLabMenu();renderLabStage();renderVisuals();renderFlash();renderProgress();renderLabLog();startGate();const hash=(location.hash||"").slice(1);if(hash&&document.querySelector('[data-page="'+hash+'"]'))route(hash)}
+function init(){
+ // Release the splash and handle first-time login before drawing the large study banks.
+ startGate();
+ const tasks=[
+  ["unit selectors",fillUnitSelects],["chapter cards",renderUnits],["full notes",renderNotes],
+  ["Science Facts",renderFacts],["quick note index",renderMicroNotes],
+  ["offline practice paper vault",renderOfflinePapers],["official archive links",renderGrade11Archive],
+  ["official papers",renderOfficialPapers],["question bank",renderQuestions],
+  ["experiment menu",renderLabMenu],["experiment workspace",renderLabStage],
+  ["visual atlas",renderVisuals],["quick revision cards",renderFlash],
+  ["progress dashboard",renderProgress],["lab log",renderLabLog]
+ ];
+ const errors=[];
+ for(const [name,fn] of tasks){
+  try{fn()}catch(err){errors.push(name+": "+(err?.message||String(err)));console.error("Science Studio init error ["+name+"]",err)}
+ }
+ const hash=(location.hash||"").slice(1);
+ if(hash&&document.querySelector('[data-page="'+hash+'"]'))route(hash);
+ if(errors.length){
+  const box=document.createElement("div");box.className="startup-warning";
+  box.innerHTML="<b>Some study tools could not start.</b><br>"+errors.map(esc).join("<br>");
+  document.body.appendChild(box);
+ }
+}
 init();
 </script>
 </body>
