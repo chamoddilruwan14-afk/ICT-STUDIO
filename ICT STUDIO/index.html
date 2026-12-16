@@ -306,6 +306,37 @@ body[data-display-mode="mobile"] .footer-row{display:block}
 @media(max-width:480px){.mode-options{grid-template-columns:1fr}.mode-choice{min-height:142px;padding:17px;gap:10px}.mode-panel{padding:23px 18px;border-radius:22px}.mode-panel h1{font-size:45px;margin:17px 0 10px}.mode-intro{font-size:12px;margin-bottom:17px}}
 @media(prefers-reduced-motion:reduce){.mode-choice,.mobile-more-panel{animation:none!important;transition:none!important}}
 
+
+/* 3NIX / TEXT READABILITY PATCH
+   Keep large display typography expressive without letting glyphs collide. */
+.hero h1{letter-spacing:-.065em;line-height:.86;overflow-wrap:normal;word-break:normal}
+.page-head h2{letter-spacing:-.055em;line-height:.94;overflow-wrap:break-word}
+.section-head h2,.section-head h3{letter-spacing:-.045em;line-height:1.02;overflow-wrap:break-word}
+.intro-number{letter-spacing:-.075em}
+.intro-copy h3,.ch-title,.feature-panel .large,.slide-canvas h3{letter-spacing:-.04em;line-height:1.05;overflow-wrap:break-word}
+.unit-card h3,.paper-card h4,.lab-workspace h3,.written-card h3,.board-feature h3,.board-post h3,.exam-panel-head h3{letter-spacing:-.035em;line-height:1.12;overflow-wrap:break-word}
+.question,.quiz-question,.exam-q-prompt{letter-spacing:-.02em;line-height:1.4;overflow-wrap:break-word}
+.flash .term,.stat strong,.progress-card strong,.quiz-bank-total strong,.written-score strong,.exam-result strong{letter-spacing:-.035em}
+.footer-big,.modal h2,.startup-title,.pc-side-panel h3,.exam-paper-hero .paper-no,.note-topic-left strong,.profile-panel h1,.mode-panel h1{letter-spacing:-.045em;overflow-wrap:break-word}
+.flip-stage{min-height:62vh;gap:0}
+.flip-term{font-size:clamp(42px,8vw,108px);font-weight:850;letter-spacing:-.045em;line-height:1.04;max-width:100%;width:100%;margin:38px 0 16px;white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+.flip-definition{font-size:clamp(17px,2.15vw,27px);line-height:1.55;letter-spacing:-.012em;max-width:900px;min-height:80px;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.flip-hint{line-height:1.6;letter-spacing:.12em;max-width:100%;overflow-wrap:break-word}
+.flip-controls{flex-wrap:wrap;row-gap:10px}
+@media(max-width:900px){
+ .hero h1{letter-spacing:-.05em;line-height:.9}
+ .flip-stage{min-height:55vh;padding:22px 0}
+ .flip-term{font-size:clamp(40px,9vw,78px);letter-spacing:-.035em;line-height:1.08;margin:30px 0 14px}
+ .flip-definition{font-size:clamp(17px,3.2vw,23px);line-height:1.55}
+}
+@media(max-width:480px){
+ .hero h1{letter-spacing:-.035em;line-height:.94}
+ .flip-term{font-size:clamp(36px,10vw,58px);letter-spacing:-.025em;line-height:1.12}
+ .flip-topline{gap:12px;align-items:flex-start}
+ .flip-topline .micro{font-size:8px;letter-spacing:.1em;line-height:1.5}
+ .flip-controls button{width:44px;height:44px}
+ .flip-count{min-width:100%;margin-right:0}
+}
 </style>
 </head>
 <body>
@@ -511,7 +542,7 @@ function renderNotes(){
 }
 ['note-search','note-unit','note-kind'].forEach(id=>$(id).addEventListener(id==='note-search'?'input':'change',()=>{notePage=0;expandedTopicKey=null;renderNotes()}));$('note-prev').onclick=()=>{notePage=Math.max(0,notePage-1);renderNotes()};$('note-next').onclick=()=>{notePage++;renderNotes()};
 function renderPapers(){$('paper-grid').innerHTML=D.papers.map(p=>`<article class="paper-card"><span class="year">${esc(p.year)} / ${esc(p.medium)} / ${esc(p.badge)}</span><h4>${esc(p.type)}</h4><p>External resource. Check the paper year and medium before downloading. Generated practice in this site is kept separate.</p><a href="${esc(p.url)}" target="_blank" rel="noopener">OPEN RESOURCE ↗</a></article>`).join('')}
-let factIndex=0,factShown=false;function renderFact(){const f=D.facts[factIndex];$('flip-unit').textContent=unitMap[f[2]].title.toUpperCase()+' / QUICK RECALL';$('flip-progress').textContent=String(factIndex+1).padStart(3,'0')+' / '+D.facts.length;$('flip-count').textContent='FACT '+String(factIndex+1).padStart(3,'0');$('flip-term').textContent=factShown?f[1]:f[0].toUpperCase();$('flip-definition').textContent=factShown?f[1]:'';$('flip-definition').classList.toggle('show',factShown);$('flip-hint').textContent=factShown?'TAP TO RETURN TO THE TERM':'TAP THE TERM TO REVEAL ITS MEANING'}function flip(){factShown=!factShown;renderFact()}$('flip-term').onclick=flip;$('flip-term').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};$('flip-show').onclick=flip;$('flip-prev').onclick=()=>{factIndex=(factIndex-1+D.facts.length)%D.facts.length;factShown=false;renderFact()};$('flip-next').onclick=()=>{factIndex=(factIndex+1)%D.facts.length;factShown=false;renderFact()};$('flip-random').onclick=()=>{factIndex=Math.floor(Math.random()*D.facts.length);factShown=false;renderFact()};
+let factIndex=0,factShown=false;function renderFact(){const f=D.facts[factIndex];$('flip-unit').textContent=unitMap[f[2]].title.toUpperCase()+' / QUICK RECALL';$('flip-progress').textContent=String(factIndex+1).padStart(3,'0')+' / '+D.facts.length;$('flip-count').textContent='FACT '+String(factIndex+1).padStart(3,'0');$('flip-term').textContent=f[0].toUpperCase();$('flip-definition').textContent=factShown?f[1]:'';$('flip-definition').classList.toggle('show',factShown);$('flip-hint').textContent=factShown?'TAP TO RETURN TO THE TERM':'TAP THE TERM TO REVEAL ITS MEANING'}function flip(){factShown=!factShown;renderFact()}$('flip-term').onclick=flip;$('flip-term').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};$('flip-show').onclick=flip;$('flip-prev').onclick=()=>{factIndex=(factIndex-1+D.facts.length)%D.facts.length;factShown=false;renderFact()};$('flip-next').onclick=()=>{factIndex=(factIndex+1)%D.facts.length;factShown=false;renderFact()};$('flip-random').onclick=()=>{factIndex=Math.floor(Math.random()*D.facts.length);factShown=false;renderFact()};
 function renderVisuals(){const unit=$('visual-unit').value,query=(document.getElementById('visual-search')?.value||'').toLowerCase().trim();const arr=D.visuals.filter(v=>(unit==='all'||String(v.unit)===unit)&&(!query||(`${v.title} ${v.caption} ${v.unitTitle}`).toLowerCase().includes(query)));$('visual-count').textContent=`${arr.length} TOPIC VISUALS / ${D.visuals.length} TOTAL`;$('visual-grid').innerHTML=arr.map((v,i)=>`<article class="visual-card" style="animation-delay:${Math.min(i%8,7)*35}ms"><img class="${v.remoteSrc?'image-reference':''}" loading="lazy" src="${v.remoteSrc||v.src}" data-offline-src="${v.src}" alt="${esc(v.title)} — ${esc(v.caption)}" onerror="this.onerror=null;this.src=this.dataset.offlineSrc;this.classList.add('image-offline')"><div class="vcopy"><small>UNIT ${String(v.unit).padStart(2,'0')} / ${esc(v.unitTitle)}</small><h4>${esc(v.title)}</h4><p>${esc(v.caption)}</p>${v.remoteSrc?`<span class="visual-reference">Reference image · offline diagram built in</span><a class="visual-source" href="${v.sourceUrl||'#'}" target="_blank" rel="noopener">${esc(v.source||'Reference source')} · ${esc(v.credit||'')}</a>`:`<span class="visual-tag">Embedded offline visual</span>`}</div></article>`).join('');if(!arr.length)$('visual-grid').innerHTML='<div class="notice">No visuals match that search. Try another term or choose all units.</div>';}
 $('visual-unit').onchange=renderVisuals;document.getElementById('visual-search')?.addEventListener('input',renderVisuals);
 
