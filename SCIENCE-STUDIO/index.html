@@ -158,6 +158,27 @@
 <button class="btn small" id="profileCancel" type="button" hidden style="width:100%;margin-top:10px">CONTINUE WITH SAVED PROFILE</button>
 <div class="mode-foot">YOU ONLY NEED TO DO THIS ON YOUR FIRST VISIT ON THIS DEVICE.</div>
 </div></div>
+<script>/* SCIENCE_STUDIO_GATE_WATCHDOG */
+(function(){
+ let fired=false;
+ function releaseGate(){
+  if(fired)return;
+  const splash=document.getElementById("splash"),profile=document.getElementById("profileGate"),field=document.getElementById("profileName"),label=document.getElementById("profileNameTop");
+  if(!splash||!profile)return;
+  fired=true;
+  let saved="";
+  try{saved=(localStorage.getItem("scienceStudioProfile")||"").trim()}catch(e){}
+  if(saved){if(label)label.textContent="· "+saved.toUpperCase();profile.hidden=true}
+  else{profile.hidden=false;if(field)setTimeout(function(){try{field.focus()}catch(e){}},100)}
+  splash.classList.add("leaving");
+  setTimeout(function(){splash.style.display="none"},700);
+ }
+ document.addEventListener("DOMContentLoaded",function(){setTimeout(releaseGate,1000)},{once:true});
+ setTimeout(releaseGate,9000);
+ window.addEventListener("error",function(){setTimeout(releaseGate,100)},{once:true});
+})();
+</script>
+
 <header class="topbar"><div class="wrap topbar-inner"><div class="brand"><span class="brandmark">✳</span><span>SCIENCE.STUDIO / O·L</span></div><div class="top-meta"><span class="status-dot"></span><span>GRADE 11 / 15 CHAPTERS</span><b id="profileNameTop" style="color:var(--cyan);font-size:10px;letter-spacing:.08em"></b><button class="mode-switch" id="profileSwitch" type="button">STUDENT LOGIN</button><button class="mode-switch" id="switchMode">CHANGE MODE</button></div></div></header>
 <nav class="float-nav" id="desktopNav"><button class="nav-item active" data-route="home">⌂ Home</button><button class="nav-item" data-route="units">◉ Units</button><button class="nav-item" data-route="notes">▤ Notes</button><button class="nav-item" data-route="shorts">↻ Quick Notes</button><button class="nav-item" data-route="facts">✦ FACTS</button><button class="nav-item" data-route="papers">▧ O/L Papers</button><button class="nav-item" data-route="questions">? Questions</button><button class="nav-item" data-route="labs">⌁ Experiments</button><button class="nav-item" data-route="visuals">▣ Visuals</button><button class="nav-item" data-route="tests">✳ Tests</button><button class="nav-item" data-route="progress">↗ Progress</button></nav>
 <nav class="mobile-dock" id="mobileDock"><button class="mobile-tab active" data-route="home"><span class="glyph">⌂</span>HOME</button><button class="mobile-tab" data-route="notes"><span class="glyph">▤</span>NOTES</button><button class="mobile-tab" data-route="questions"><span class="glyph">?</span>QUESTIONS</button><button class="mobile-tab" data-route="labs"><span class="glyph">⌁</span>LABS</button><button class="mobile-tab" id="moreToggle"><span class="glyph">＋</span>MORE</button></nav>
@@ -711,8 +732,14 @@ const scrollMeter=$("scrollMeter");let scrollPending=false;
 window.addEventListener("scroll",()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-window.innerHeight;scrollMeter.style.transform="scaleX("+(max>0?window.scrollY/max:0)+")";scrollPending=false})},{passive:true});
 const scienceHero=document.querySelector(".hero");if(scienceHero&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){scienceHero.addEventListener("pointermove",e=>{const r=scienceHero.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/r.width*22;const y=(e.clientY-r.top-r.height/2)/r.height*22;scienceHero.style.setProperty("--hero-x",x.toFixed(1));scienceHero.style.setProperty("--hero-y",y.toFixed(1))});scienceHero.addEventListener("pointerleave",()=>{scienceHero.style.setProperty("--hero-x",0);scienceHero.style.setProperty("--hero-y",0)})}
 
+function showStartupErrors(errors){
+ if(!errors.length)return;
+ let box=$("startupWarning");
+ if(!box){box=document.createElement("div");box.id="startupWarning";box.className="startup-warning";document.body.appendChild(box)}
+ box.innerHTML="<b>Some study tools could not start.</b><br>"+errors.map(esc).join("<br>");
+}
 function init(){
- // Release the splash and handle first-time login before drawing the large study banks.
+ // First release the splash/login, then render one section per browser task.
  startGate();
  const tasks=[
   ["unit selectors",fillUnitSelects],["chapter cards",renderUnits],["full notes",renderNotes],
@@ -724,16 +751,20 @@ function init(){
   ["progress dashboard",renderProgress],["lab log",renderLabLog]
  ];
  const errors=[];
- for(const [name,fn] of tasks){
+ let index=0;
+ function runNext(){
+  if(index>=tasks.length){
+   const hash=(location.hash||"").slice(1);
+   if(hash&&document.querySelector('[data-page="'+hash+'"]'))route(hash);
+   showStartupErrors(errors);
+   return;
+  }
+  const [name,fn]=tasks[index++];
   try{fn()}catch(err){errors.push(name+": "+(err?.message||String(err)));console.error("Science Studio init error ["+name+"]",err)}
+  // Let the browser paint, animate and handle input between heavy sections.
+  setTimeout(runNext,24);
  }
- const hash=(location.hash||"").slice(1);
- if(hash&&document.querySelector('[data-page="'+hash+'"]'))route(hash);
- if(errors.length){
-  const box=document.createElement("div");box.className="startup-warning";
-  box.innerHTML="<b>Some study tools could not start.</b><br>"+errors.map(esc).join("<br>");
-  document.body.appendChild(box);
- }
+ setTimeout(runNext,80);
 }
 init();
 </script>
